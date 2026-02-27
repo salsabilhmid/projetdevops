@@ -14,16 +14,19 @@ pipeline {
         }
 
         stage('Construction Maven') {
-            steps {
-                sh 'mvn clean package -DskipTests'
-            }
+    steps {
+        dir('student-management') {
+            sh 'mvn clean package -DskipTests'
         }
+    }
 
         stage('Création Image Docker') {
-            steps {
-                sh "docker build -t ${DOCKER_IMAGE}:${DOCKER_TAG} -t ${DOCKER_IMAGE}:latest ."
-            }
+    steps {
+        dir('student-management') {
+            sh 'docker build -t tonusername/student-management:latest .'
         }
+    }
+}
 
         stage('Push vers Docker Hub') {
             steps {
