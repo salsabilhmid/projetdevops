@@ -28,11 +28,12 @@ pipeline {
 }
         
         stage('Création Image Docker') {
-            steps {
-                echo "Création de l'image Docker..."
-                sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
-            }
+    steps {
+        dir('student-management') {
+            sh 'docker build -t ton-image-name .'
         }
+    }
+}
         
         stage('Push vers Docker Hub') {
             steps {
