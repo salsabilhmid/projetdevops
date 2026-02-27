@@ -2,51 +2,45 @@ pipeline {
     agent any
     
     environment {
-        DOCKER_IMAGE = "devopsetudiant/spring-backend"
-        DOCKER_TAG = "${env.BUILD_ID}"
+        JAVA_HOME = "/usr/lib/jvm/java-21-openjdk-amd64"
+        PATH = "${JAVA_HOME}/bin:${env.PATH}"
+        
+        DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
+        IMAGE_NAME = 'devopsetudiant/spring-backend' 
+        IMAGE_TAG = "${env.BUILD_NUMBER}"
     }
-
+    
     stages {
+
         stage('Checkout du Code') {
             steps {
                 checkout scm
             }
         }
-
+        
         stage('Construction Maven') {
-    steps {
-        dir('student-management') {
-            sh 'mvn clean package -DskipTests'
-        }
-    }
-}
-        stage('Création Image Docker') {
-    steps {
-        dir('student-management') {
-            sh 'docker build -t tonusername/student-management:latest .'
-        }
-    }
-stage('DEBUG STRUCTURE') {
-    steps {
-        sh 'ls -la'
-        sh 'ls -la student-management'
-    }
-}
-}
-}
-
-        stage('Push vers Docker Hub') {
             steps {
-                script {
-                    retry(3) { // Pour contrer les erreurs "Connection reset"
-                        withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', passwordVariable: 'PASS', usernameVariable: 'USER')]) {
-                            sh "echo $PASS | docker login -u $USER --password-stdin"
-                            sh "docker push ${DOCKER_IMAGE}:${DOCKER_TAG}"
-                            sh "docker push ${DOCKER_IMAGE}:latest"
-                        }
-                    }
-                }
+                echo "Vérification des versions utilisées par Jenkins :"
+                sh 'java -version'
+                sh 'mvn clean package -DskipTests'
             }
         }
+        
+        stage('Création Image Docker') {
+            steps {
+                echo "Création de l'image Docker..."
+                sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
+            }
+        }
+        
+        stage('Push vers Docker Hub') {
+            steps {
+                echo "Authentification et Push vers Docker Hub..."
+                sh "echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin"
+                sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
+                sh "docker push ${IMAGE_NAME}:latest"
+            }
+        }
+
     }
 }
