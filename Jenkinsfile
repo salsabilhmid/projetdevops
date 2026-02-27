@@ -19,12 +19,13 @@ pipeline {
         }
         
         stage('Construction Maven') {
-            steps {
-                echo "Vérification des versions utilisées par Jenkins :"
-                sh 'java -version'
-                sh 'mvn clean package -DskipTests'
-            }
+    steps {
+        dir('.') {
+            sh 'ls -la'
+            sh 'mvn clean package -DskipTests'
         }
+    }
+}
         
         stage('Création Image Docker') {
             steps {
