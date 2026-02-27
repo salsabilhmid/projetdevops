@@ -26,6 +26,13 @@ pipeline {
             sh 'docker build -t tonusername/student-management:latest .'
         }
     }
+stage('DEBUG STRUCTURE') {
+    steps {
+        sh 'ls -la'
+        sh 'ls -la student-management'
+    }
+}
+}
 }
 
         stage('Push vers Docker Hub') {
