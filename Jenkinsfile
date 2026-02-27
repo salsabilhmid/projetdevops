@@ -20,7 +20,7 @@ pipeline {
         
         stage('Construction Maven') {
     steps {
-        dir('.') {
+        dir('student-management') {
             sh 'ls -la'
             sh 'mvn clean package -DskipTests'
         }
