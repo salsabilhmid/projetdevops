@@ -19,7 +19,7 @@ pipeline {
             sh 'mvn clean package -DskipTests'
         }
     }
-
+}
         stage('Création Image Docker') {
     steps {
         dir('student-management') {
