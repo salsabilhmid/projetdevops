@@ -21,6 +21,13 @@ pipeline {
                 }
             }
         }
+        stage('SonarQube Analysis') {
+            steps {
+                dir('student-management') {
+                    sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000 -Dsonar.login=admin -Dsonar.password=sonar'
+                }
+            }
+        }
         stage('Création Image Docker') {
             steps {
                 dir('student-management') {
