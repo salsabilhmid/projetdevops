@@ -23,7 +23,7 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 dir('student-management') {
-                    sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:10.0.0.4673:sonar -Dsonar.host.url=http://192.168.50.4:9000 -Dsonar.login=admin -Dsonar.password=sonar'
+                    sh './mvnw org.sonarsource.scanner.maven:sonar-maven-plugin:3.11.0.3916:sonar -Dsonar.host.url=http://192.168.50.4:9000 -Dsonar.login=admin -Dsonar.password=sonar'
                 }
             }
         }
