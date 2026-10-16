@@ -1,8 +1,6 @@
 pipeline {
     agent any
     environment {
-        JAVA_HOME = "/usr/lib/jvm/java-21-openjdk-amd64"
-        PATH = "${JAVA_HOME}/bin:${env.PATH}"
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
         IMAGE_NAME = 'devopsetudiant/spring-backend'
         IMAGE_TAG = "${env.BUILD_NUMBER}"
@@ -17,14 +15,15 @@ pipeline {
             steps {
                 dir('student-management') {
                     sh 'ls -la'
-                    sh 'mvn clean package -DskipTests'
+                    sh 'chmod +x mvnw'
+                    sh './mvnw clean package -DskipTests'
                 }
             }
         }
         stage('SonarQube Analysis') {
             steps {
                 dir('student-management') {
-                    sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000 -Dsonar.login=admin -Dsonar.password=sonar'
+                    sh './mvnw sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000 -Dsonar.login=admin -Dsonar.password=sonar'
                 }
             }
         }
@@ -32,6 +31,7 @@ pipeline {
             steps {
                 dir('student-management') {
                     sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} ."
+                    sh "docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:latest"
                 }
             }
         }
