@@ -50,5 +50,15 @@ pipeline {
                 }
             }
         }
+                stage('Monitoring Prometheus & Grafana') {
+            steps {
+                sh 'docker start prometheus grafana'
+                sh 'sleep 10'
+                sh 'curl -sf http://192.168.50.4:9090/-/healthy'
+                sh 'curl -sf http://192.168.50.4:3000/api/health'
+                echo 'Prometheus : http://192.168.50.4:9090/targets'
+                echo 'Grafana    : http://192.168.50.4:3000'
+            }
+        }
     }
 }
