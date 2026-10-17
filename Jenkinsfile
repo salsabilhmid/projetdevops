@@ -24,7 +24,7 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 dir('student-management') {
-                  sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000'  
+                    sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000'
                 }
             }
         }
@@ -41,6 +41,13 @@ pipeline {
                 sh "echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin"
                 sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
                 sh "docker push ${IMAGE_NAME}:latest"
+            }
+        }
+        stage('Déploiement Docker Compose') {
+            steps {
+                dir('student-management') {
+                    sh 'docker compose up -d'
+                }
             }
         }
     }
