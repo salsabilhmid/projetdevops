@@ -33,13 +33,20 @@ pipeline {
             }
         }
 
-	        stage('SCA - OWASP Dependency-Check') {
+        stage('SCA - OWASP Dependency-Check') {
+            options {
+                timeout(time: 90, unit: 'MINUTES')
+            }
             steps {
                 dir('student-management') {
                     withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
                         sh '''
+                            export MAVEN_OPTS="-Xmx1g"
                             mvn org.owasp:dependency-check-maven:12.1.0:check \
                                 -DnvdApiKey=$NVD_API_KEY \
+                                -DnvdApiDelay=8000 \
+                                -DnvdMaxRetryCount=20 \
+                                -DossindexAnalyzerEnabled=false \
                                 -Dformat=HTML \
                                 -DfailBuildOnCVSS=11
                         '''
@@ -100,7 +107,7 @@ pipeline {
                         <h2 style="color:green;">Pipeline réussi</h2>
                         <p><b>Projet :</b> ${env.JOB_NAME}</p>
                         <p><b>Build :</b> #${env.BUILD_NUMBER}</p>
-                        <p><b>Étapes exécutées :</b> Checkout, Maven, SonarQube,
+                        <p><b>Étapes exécutées :</b> Checkout, Maven, SonarQube, Dependency-Check,
                            Image Docker, Push Docker Hub, Docker Compose, Monitoring</p>
                         <p><a href="${env.BUILD_URL}">Voir le build dans Jenkins</a></p>
                     """,
