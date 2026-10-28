@@ -1,4 +1,4 @@
 fileignoreconfig:
 - filename: Jenkinsfile
-  checksum: 8d39bf5de715998b60c47903c1998a5a4adf40dcb86f7e806bee105c21289abe
+  checksum: COLLE_ICI_LE_NOUVEAU_CHECKSUM
 version: "1.0"
