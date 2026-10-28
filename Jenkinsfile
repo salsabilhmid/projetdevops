@@ -33,6 +33,27 @@ pipeline {
             }
         }
 
+	        stage('SCA - OWASP Dependency-Check') {
+            steps {
+                dir('student-management') {
+                    withCredentials([string(credentialsId: 'nvd-api-key', variable: 'NVD_API_KEY')]) {
+                        sh '''
+                            mvn org.owasp:dependency-check-maven:12.1.0:check \
+                                -DnvdApiKey=$NVD_API_KEY \
+                                -Dformat=HTML \
+                                -DfailBuildOnCVSS=11
+                        '''
+                    }
+                }
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'student-management/target/dependency-check-report.html',
+                                     allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Création Image Docker') {
             steps {
                 dir('student-management') {
