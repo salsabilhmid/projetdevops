@@ -56,7 +56,7 @@ pipeline {
                 always {
                     archiveArtifacts artifacts: 'trivy-sca-report.*', allowEmptyArchive: true
                 }
-            
+            }
         }
 
         stage('Création Image Docker') {
