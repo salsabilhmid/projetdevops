@@ -36,23 +36,27 @@ pipeline {
         stage('SCA - Trivy Dependencies') {
             steps {
                 sh '''
-                    docker run --rm \
-                        --volumes-from jenkins \
-                        -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 fs \
-                        --scanners vuln \
-                        --exit-code 0 \
+                    docker run --rm --volumes-from jenkins -v trivy-cache:/root/.cache/ \
+                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 \
                         --format table \
                         --output $WORKSPACE/trivy-sca-report.txt \
-                        $WORKSPACE/student-management
+                        $WORKSPACE/student-management/target
+
+                    docker run --rm --volumes-from jenkins -v trivy-cache:/root/.cache/ \
+                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 \
+                        --skip-db-update --skip-java-db-update \
+                        --format template --template "@/contrib/html.tpl" \
+                        --output $WORKSPACE/trivy-sca-report.html \
+                        $WORKSPACE/student-management/target
+
                     cat $WORKSPACE/trivy-sca-report.txt
                 '''
             }
             post {
                 always {
-                    archiveArtifacts artifacts: 'trivy-sca-report.txt', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'trivy-sca-report.*', allowEmptyArchive: true
                 }
-            }
+            
         }
 
         stage('Création Image Docker') {
