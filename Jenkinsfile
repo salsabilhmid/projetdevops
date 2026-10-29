@@ -63,7 +63,7 @@ pipeline {
             }
         }
 
-                stage('Push vers Docker Hub') {
+        stage('Push vers Docker Hub') {
             steps {
                 echo "Authentification et Push vers Docker Hub..."
                 sh "echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin"
@@ -78,8 +78,7 @@ pipeline {
                     }
                 }
             }
-        }o
-
+        }
 
         stage('Déploiement Docker Compose') {
             steps {
