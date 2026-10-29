@@ -63,14 +63,23 @@ pipeline {
             }
         }
 
-        stage('Push vers Docker Hub') {
+                stage('Push vers Docker Hub') {
             steps {
                 echo "Authentification et Push vers Docker Hub..."
                 sh "echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin"
-                sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
-                sh "docker push ${IMAGE_NAME}:latest"
+                retry(3) {
+                    timeout(time: 15, unit: 'MINUTES') {
+                        sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
+                    }
+                }
+                retry(3) {
+                    timeout(time: 10, unit: 'MINUTES') {
+                        sh "docker push ${IMAGE_NAME}:latest"
+                    }
+                }
             }
-        }
+        }o
+
 
         stage('Déploiement Docker Compose') {
             steps {
