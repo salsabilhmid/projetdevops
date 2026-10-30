@@ -37,13 +37,13 @@ pipeline {
             steps {
                 sh '''
                     docker run --rm --volumes-from jenkins -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 \
+                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 --timeout 20m \
                         --format table \
                         --output $WORKSPACE/trivy-sca-report.txt \
                         $WORKSPACE/student-management/target
 
                     docker run --rm --volumes-from jenkins -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 \
+                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 --timeout 20m \
                         --skip-db-update --skip-java-db-update \
                         --format template --template "@/contrib/html.tpl" \
                         --output $WORKSPACE/trivy-sca-report.html \
