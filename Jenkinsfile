@@ -142,6 +142,34 @@ pipeline {
             }
         }
 
+        stage('DAST - Nmap') {
+            steps {
+                sh '''
+                    echo "Attente du demarrage de l'application..."
+                    for i in $(seq 1 30); do
+                        curl -s -o /dev/null http://192.168.50.4:8089/student/ && break
+                        sleep 5
+                    done
+
+                    docker run --rm --volumes-from jenkins instrumentisto/nmap:7.95 \
+                        -sT -sV --top-ports 1000 -T4 \
+                        -oN $WORKSPACE/nmap-report.txt 192.168.50.4
+
+                    echo "===== Verification d'acceptance ====="
+                    if grep -qE "^3306/tcp +open" $WORKSPACE/nmap-report.txt; then
+                        echo "ECHEC : MySQL (3306) est accessible depuis le reseau"
+                    else
+                        echo "OK : MySQL n'est pas expose"
+                    fi
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'nmap-report.txt', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Email Notification') {
             steps {
                 emailext(
