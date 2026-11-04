@@ -170,6 +170,33 @@ pipeline {
             }
         }
 
+        stage('DAST - OWASP ZAP API Scan') {
+            steps {
+                sh '''
+                    docker volume create zap-wrk
+                    docker run --rm -u root -v zap-wrk:/zap/wrk alpine:3.20 sh -c "rm -f /zap/wrk/zap-report.*"
+
+                    docker run --rm -u root -v zap-wrk:/zap/wrk zaproxy/zap-stable:2.16.1 \
+                        zap-api-scan.py \
+                        -t http://192.168.50.4:8089/student/v3/api-docs \
+                        -f openapi \
+                        -r zap-report.html \
+                        -w zap-report.md \
+                        -I || true
+
+                    docker run --rm -v zap-wrk:/zap/wrk --volumes-from jenkins alpine:3.20 \
+                        sh -c "cp /zap/wrk/zap-report.* $WORKSPACE/"
+
+                    cat $WORKSPACE/zap-report.md
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'zap-report.*', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Email Notification') {
             steps {
                 emailext(
