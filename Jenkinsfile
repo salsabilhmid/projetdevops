@@ -197,6 +197,42 @@ pipeline {
             }
         }
 
+        stage('DAST - Sqlmap & Sslyze') {
+            steps {
+                sh '''
+                    docker run --rm --volumes-from jenkins python:3.12-slim sh -c "
+                        pip install -q sqlmap==1.9.4 sslyze==6.0.0 &&
+
+                        echo '===== SQLMAP =====' &&
+                        sqlmap -u 'http://192.168.50.4:8089/student/students/getStudent/10*' \
+                            --batch --level 2 --risk 1 --flush-session \
+                            --output-dir=$WORKSPACE/sqlmap-out 2>&1 | tee $WORKSPACE/sqlmap-report.txt ;
+
+                        echo '===== SSLYZE =====' &&
+                        python -m sslyze 192.168.50.4:8089 2>&1 | tee $WORKSPACE/sslyze-report.txt ;
+                        true
+                    "
+
+                    echo "===== Verifications d'acceptance ====="
+                    if grep -q "is vulnerable" $WORKSPACE/sqlmap-report.txt; then
+                        echo "ECHEC : injection SQL detectee"
+                    else
+                        echo "OK : aucune injection SQL detectee par sqlmap"
+                    fi
+                    if grep -qiE "TLS 1\\.(2|3).*accepted|SSL 3|TLS 1\\.(0|1)" $WORKSPACE/sslyze-report.txt; then
+                        echo "OK : un service TLS repond sur 8089"
+                    else
+                        echo "ECHEC : l'API n'est pas servie en HTTPS (trafic en clair)"
+                    fi
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'sqlmap-report.txt, sslyze-report.txt', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Email Notification') {
             steps {
                 emailext(
