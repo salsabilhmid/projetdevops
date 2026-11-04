@@ -7,6 +7,7 @@ pipeline {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
         IMAGE_NAME = 'devopsetudiant/spring-backend'
         IMAGE_TAG = "${env.BUILD_NUMBER}"
+        TRIVY = "docker run --rm --volumes-from jenkins -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:0.58.1"
     }
 
     stages {
@@ -36,14 +37,11 @@ pipeline {
         stage('SCA - Trivy Dependencies') {
             steps {
                 sh '''
-                    docker run --rm --volumes-from jenkins -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 --timeout 20m \
-                        --format table \
-                        --output $WORKSPACE/trivy-sca-report.txt \
+                    $TRIVY rootfs --scanners vuln --exit-code 0 --timeout 20m \
+                        --format table --output $WORKSPACE/trivy-sca-report.txt \
                         $WORKSPACE/student-management/target
 
-                    docker run --rm --volumes-from jenkins -v trivy-cache:/root/.cache/ \
-                        aquasec/trivy:0.58.1 rootfs --scanners vuln --exit-code 0 --timeout 20m \
+                    $TRIVY rootfs --scanners vuln --exit-code 0 --timeout 20m \
                         --skip-db-update --skip-java-db-update \
                         --format template --template "@/contrib/html.tpl" \
                         --output $WORKSPACE/trivy-sca-report.html \
@@ -59,10 +57,51 @@ pipeline {
             }
         }
 
+        stage('IaC - Trivy Dockerfile') {
+            steps {
+                sh '''
+                    $TRIVY config --exit-code 0 --timeout 20m \
+                        --format table --output $WORKSPACE/trivy-iac-report.txt \
+                        $WORKSPACE/student-management
+
+                    cat $WORKSPACE/trivy-iac-report.txt
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-iac-report.txt', allowEmptyArchive: true
+                }
+            }
+        }
+
         stage('Création Image Docker') {
             steps {
                 dir('student-management') {
                     sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
+                }
+            }
+        }
+
+        stage('Container Security - Trivy Image') {
+            steps {
+                sh '''
+                    $TRIVY image --scanners vuln --exit-code 0 --timeout 20m \
+                        --severity HIGH,CRITICAL \
+                        --format table --output $WORKSPACE/trivy-image-report.txt \
+                        $IMAGE_NAME:$IMAGE_TAG
+
+                    $TRIVY image --scanners vuln --exit-code 0 --timeout 20m \
+                        --skip-db-update --skip-java-db-update \
+                        --format template --template "@/contrib/html.tpl" \
+                        --output $WORKSPACE/trivy-image-report.html \
+                        $IMAGE_NAME:$IMAGE_TAG
+
+                    cat $WORKSPACE/trivy-image-report.txt
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-image-report.*', allowEmptyArchive: true
                 }
             }
         }
@@ -113,8 +152,8 @@ pipeline {
                         <h2 style="color:green;">Pipeline réussi</h2>
                         <p><b>Projet :</b> ${env.JOB_NAME}</p>
                         <p><b>Build :</b> #${env.BUILD_NUMBER}</p>
-                        <p><b>Étapes exécutées :</b> Checkout, Maven, SonarQube, SCA Trivy,
-                           Image Docker, Push Docker Hub, Docker Compose, Monitoring</p>
+                        <p><b>Étapes exécutées :</b> Checkout, Maven, SonarQube, SCA Trivy, IaC Trivy,
+                           Image Docker, Scan image Trivy, Push Docker Hub, Docker Compose, Monitoring</p>
                         <p><a href="${env.BUILD_URL}">Voir le build dans Jenkins</a></p>
                     """,
                     attachLog: true
