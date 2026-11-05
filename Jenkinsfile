@@ -38,22 +38,27 @@ pipeline {
                     }
                 }
 
-                stage('Construction Maven') {
-                    steps {
-                        dir('student-management') {
-                            sh 'mvn clean package -DskipTests'
-                        }
-                    }
-                }
-
                 stage('SAST - SonarQube') {
                     steps {
                         dir('student-management') {
-                            sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000'
+                            sh 'mvn clean compile sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000'
                         }
                     }
                 }
 
+                stage('Construction Maven') {
+                    steps {
+                        dir('student-management') {
+                            sh 'mvn package -DskipTests'
+                        }
+                    }
+                }
+            }
+        }
+
+        // ===================== PHASE 2 : BUILD (analyse des artefacts) =====================
+        stage('Phase 2 - Build') {
+            stages {
                 stage('SCA - Trivy Dependencies') {
                     steps {
                         sh '''
@@ -76,12 +81,7 @@ pipeline {
                         }
                     }
                 }
-            }
-        }
 
-        // ===================== PHASE 2 : BUILD (image et conteneur) =====================
-        stage('Phase 2 - Build') {
-            stages {
                 stage('Création Image Docker') {
                     steps {
                         dir('student-management') {
@@ -260,8 +260,8 @@ pipeline {
                             body: """
                                 <h2 style="color:green;">Pipeline DevSecOps réussi</h2>
                                 <p><b>Projet :</b> ${env.JOB_NAME} - <b>Build :</b> #${env.BUILD_NUMBER}</p>
-                                <p><b>Phase 1 - Commit :</b> IaC Trivy, Maven, SAST SonarQube, SCA Trivy</p>
-                                <p><b>Phase 2 - Build :</b> Image Docker, scan Trivy de l'image</p>
+                                <p><b>Phase 1 - Commit :</b> IaC Trivy, SAST SonarQube, Construction Maven</p>
+                                <p><b>Phase 2 - Build :</b> SCA Trivy, Image Docker, scan Trivy de l'image</p>
                                 <p><b>Phase 3 - Acceptance :</b> Déploiement staging, Nmap, OWASP ZAP, Sqlmap, Sslyze</p>
                                 <p><b>Phase 4 - Release :</b> Push Docker Hub</p>
                                 <p><a href="${env.BUILD_URL}">Voir le build et les rapports</a></p>
