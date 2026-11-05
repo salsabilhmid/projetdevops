@@ -7,248 +7,269 @@ pipeline {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
         IMAGE_NAME = 'devopsetudiant/spring-backend'
         IMAGE_TAG = "${env.BUILD_NUMBER}"
+        APP_URL = 'http://192.168.50.4:8089/student'
         TRIVY = "docker run --rm --volumes-from jenkins -v /var/run/docker.sock:/var/run/docker.sock -v trivy-cache:/root/.cache/ aquasec/trivy:0.58.1"
     }
 
     stages {
-        stage('Checkout du Code') {
-            steps {
-                checkout scm
-            }
-        }
 
-        stage('Construction Maven') {
-            steps {
-                dir('student-management') {
-                    sh 'ls -la'
-                    sh 'mvn clean package -DskipTests'
-                }
-            }
-        }
-
-        stage('SonarQube Analysis') {
-            steps {
-                dir('student-management') {
-                    sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000'
-                }
-            }
-        }
-
-        stage('SCA - Trivy Dependencies') {
-            steps {
-                sh '''
-                    $TRIVY rootfs --scanners vuln --exit-code 0 --timeout 20m \
-                        --format table --output $WORKSPACE/trivy-sca-report.txt \
-                        $WORKSPACE/student-management/target
-
-                    $TRIVY rootfs --scanners vuln --exit-code 0 --timeout 20m \
-                        --skip-db-update --skip-java-db-update \
-                        --format template --template "@/contrib/html.tpl" \
-                        --output $WORKSPACE/trivy-sca-report.html \
-                        $WORKSPACE/student-management/target
-
-                    cat $WORKSPACE/trivy-sca-report.txt
-                '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'trivy-sca-report.*', allowEmptyArchive: true
-                }
-            }
-        }
-
-        stage('IaC - Trivy Dockerfile') {
-            steps {
-                sh '''
-                    $TRIVY config --exit-code 0 --timeout 20m \
-                        --format table --output $WORKSPACE/trivy-iac-report.txt \
-                        $WORKSPACE/student-management
-
-                    cat $WORKSPACE/trivy-iac-report.txt
-                '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'trivy-iac-report.txt', allowEmptyArchive: true
-                }
-            }
-        }
-
-        stage('Création Image Docker') {
-            steps {
-                dir('student-management') {
-                    sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
-                }
-            }
-        }
-
-        stage('Container Security - Trivy Image') {
-            steps {
-                sh '''
-                    $TRIVY image --scanners vuln --exit-code 0 --timeout 20m \
-                        --severity HIGH,CRITICAL \
-                        --format table --output $WORKSPACE/trivy-image-report.txt \
-                        $IMAGE_NAME:$IMAGE_TAG
-
-                    $TRIVY image --scanners vuln --exit-code 0 --timeout 20m \
-                        --skip-db-update --skip-java-db-update \
-                        --format template --template "@/contrib/html.tpl" \
-                        --output $WORKSPACE/trivy-image-report.html \
-                        $IMAGE_NAME:$IMAGE_TAG
-
-                    cat $WORKSPACE/trivy-image-report.txt
-                '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'trivy-image-report.*', allowEmptyArchive: true
-                }
-            }
-        }
-
-        stage('Push vers Docker Hub') {
-            steps {
-                echo "Authentification et Push vers Docker Hub..."
-                sh "echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin"
-                retry(3) {
-                    timeout(time: 15, unit: 'MINUTES') {
-                        sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
+        // ===================== PHASE 1 : COMMIT (analyse statique) =====================
+        stage('Phase 1 - Commit') {
+            stages {
+                stage('Checkout du Code') {
+                    steps {
+                        checkout scm
                     }
                 }
-                retry(3) {
-                    timeout(time: 10, unit: 'MINUTES') {
-                        sh "docker push ${IMAGE_NAME}:latest"
+
+                stage('IaC - Trivy Dockerfile') {
+                    steps {
+                        sh '''
+                            $TRIVY config --exit-code 0 --timeout 20m \
+                                --format table --output $WORKSPACE/trivy-iac-report.txt \
+                                $WORKSPACE/student-management
+                            cat $WORKSPACE/trivy-iac-report.txt
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'trivy-iac-report.txt', allowEmptyArchive: true
+                        }
+                    }
+                }
+
+                stage('Construction Maven') {
+                    steps {
+                        dir('student-management') {
+                            sh 'mvn clean package -DskipTests'
+                        }
+                    }
+                }
+
+                stage('SAST - SonarQube') {
+                    steps {
+                        dir('student-management') {
+                            sh 'mvn sonar:sonar -Dsonar.host.url=http://192.168.50.4:9000'
+                        }
+                    }
+                }
+
+                stage('SCA - Trivy Dependencies') {
+                    steps {
+                        sh '''
+                            $TRIVY rootfs --scanners vuln --exit-code 0 --timeout 20m \
+                                --format table --output $WORKSPACE/trivy-sca-report.txt \
+                                $WORKSPACE/student-management/target
+
+                            $TRIVY rootfs --scanners vuln --exit-code 0 --timeout 20m \
+                                --skip-db-update --skip-java-db-update \
+                                --format template --template "@/contrib/html.tpl" \
+                                --output $WORKSPACE/trivy-sca-report.html \
+                                $WORKSPACE/student-management/target
+
+                            cat $WORKSPACE/trivy-sca-report.txt
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'trivy-sca-report.*', allowEmptyArchive: true
+                        }
                     }
                 }
             }
         }
 
-        stage('Déploiement Docker Compose') {
-            steps {
-                dir('student-management') {
-                    sh 'docker compose up -d'
+        // ===================== PHASE 2 : BUILD (image et conteneur) =====================
+        stage('Phase 2 - Build') {
+            stages {
+                stage('Création Image Docker') {
+                    steps {
+                        dir('student-management') {
+                            sh "docker build -t ${IMAGE_NAME}:${IMAGE_TAG} -t ${IMAGE_NAME}:latest ."
+                        }
+                    }
+                }
+
+                stage('Container Security - Trivy Image') {
+                    steps {
+                        sh '''
+                            $TRIVY image --scanners vuln --exit-code 0 --timeout 20m \
+                                --severity HIGH,CRITICAL \
+                                --format table --output $WORKSPACE/trivy-image-report.txt \
+                                $IMAGE_NAME:$IMAGE_TAG
+
+                            $TRIVY image --scanners vuln --exit-code 0 --timeout 20m \
+                                --skip-db-update --skip-java-db-update \
+                                --format template --template "@/contrib/html.tpl" \
+                                --output $WORKSPACE/trivy-image-report.html \
+                                $IMAGE_NAME:$IMAGE_TAG
+
+                            cat $WORKSPACE/trivy-image-report.txt
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'trivy-image-report.*', allowEmptyArchive: true
+                        }
+                    }
                 }
             }
         }
 
-        stage('Monitoring Prometheus & Grafana') {
-            steps {
-                sh 'docker start prometheus grafana'
-                sh 'sleep 10'
-                sh 'curl -sf http://192.168.50.4:9090/-/healthy'
-                sh 'curl -sf http://192.168.50.4:3000/api/health'
-                echo 'Prometheus : http://192.168.50.4:9090/targets'
-                echo 'Grafana    : http://192.168.50.4:3000'
-            }
-        }
+        // ===================== PHASE 3 : ACCEPTANCE (application deployee) =====================
+        stage('Phase 3 - Acceptance') {
+            stages {
+                stage('Déploiement Docker Compose (staging)') {
+                    steps {
+                        dir('student-management') {
+                            sh 'docker compose up -d'
+                        }
+                    }
+                }
 
-        stage('DAST - Nmap') {
-            steps {
-                sh '''
-                    echo "Attente du demarrage de l'application..."
-                    for i in $(seq 1 30); do
-                        curl -s -o /dev/null http://192.168.50.4:8089/student/ && break
-                        sleep 5
-                    done
+                stage('Health Check & Monitoring') {
+                    steps {
+                        sh '''
+                            echo "Attente du demarrage de l'application..."
+                            for i in $(seq 1 30); do
+                                curl -s -o /dev/null $APP_URL/ && break
+                                sleep 5
+                            done
+                            curl -s -o /dev/null -w "Application : HTTP %{http_code}\\n" $APP_URL/v3/api-docs
 
-                    docker run --rm --volumes-from jenkins instrumentisto/nmap:7.95 \
-                        -sT -sV --top-ports 1000 -T4 \
-                        -oN $WORKSPACE/nmap-report.txt 192.168.50.4
+                            docker start prometheus grafana
+                            sleep 10
+                            curl -sf http://192.168.50.4:9090/-/healthy
+                            curl -sf http://192.168.50.4:3000/api/health
+                        '''
+                    }
+                }
 
-                    echo "===== Verification d'acceptance ====="
-                    if grep -qE "^3306/tcp +open" $WORKSPACE/nmap-report.txt; then
-                        echo "ECHEC : MySQL (3306) est accessible depuis le reseau"
-                    else
-                        echo "OK : MySQL n'est pas expose"
-                    fi
-                '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'nmap-report.txt', allowEmptyArchive: true
+                stage('DAST - Nmap') {
+                    steps {
+                        sh '''
+                            docker run --rm --volumes-from jenkins instrumentisto/nmap:7.95 \
+                                -sT -sV --top-ports 1000 -T4 \
+                                -oN $WORKSPACE/nmap-report.txt 192.168.50.4
+
+                            echo "===== Verification d'acceptance ====="
+                            if grep -qE "^3306/tcp +open" $WORKSPACE/nmap-report.txt; then
+                                echo "ECHEC : MySQL (3306) est accessible depuis le reseau"
+                            else
+                                echo "OK : MySQL n'est pas expose"
+                            fi
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'nmap-report.txt', allowEmptyArchive: true
+                        }
+                    }
+                }
+
+                stage('DAST - OWASP ZAP API Scan') {
+                    steps {
+                        sh '''
+                            docker volume create zap-wrk
+                            docker run --rm -u root -v zap-wrk:/zap/wrk alpine:3.20 sh -c "rm -f /zap/wrk/zap-report.*"
+
+                            docker run --rm -u root -v zap-wrk:/zap/wrk zaproxy/zap-stable:2.16.1 \
+                                zap-api-scan.py \
+                                -t $APP_URL/v3/api-docs \
+                                -f openapi \
+                                -r zap-report.html \
+                                -w zap-report.md \
+                                -I || true
+
+                            docker run --rm -v zap-wrk:/zap/wrk --volumes-from jenkins alpine:3.20 \
+                                sh -c "cp /zap/wrk/zap-report.* $WORKSPACE/"
+
+                            cat $WORKSPACE/zap-report.md
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'zap-report.*', allowEmptyArchive: true
+                        }
+                    }
+                }
+
+                stage('DAST - Sqlmap & Sslyze') {
+                    steps {
+                        sh '''
+                            docker run --rm --volumes-from jenkins python:3.12-slim sh -c "
+                                pip install -q sqlmap==1.9.4 sslyze==6.0.0 &&
+
+                                echo '===== SQLMAP =====' &&
+                                sqlmap -u '$APP_URL/students/getStudent/10*' \
+                                    --batch --level 2 --risk 1 --flush-session \
+                                    --output-dir=$WORKSPACE/sqlmap-out 2>&1 | tee $WORKSPACE/sqlmap-report.txt ;
+
+                                echo '===== SSLYZE =====' &&
+                                python -m sslyze 192.168.50.4:8089 2>&1 | tee $WORKSPACE/sslyze-report.txt ;
+                                true
+                            "
+
+                            echo "===== Verifications d'acceptance ====="
+                            if grep -q "is vulnerable" $WORKSPACE/sqlmap-report.txt; then
+                                echo "ECHEC : injection SQL detectee"
+                            else
+                                echo "OK : aucune injection SQL detectee par sqlmap"
+                            fi
+                            if grep -qiE "TLS 1\\.(2|3).*accepted|SSL 3|TLS 1\\.(0|1)" $WORKSPACE/sslyze-report.txt; then
+                                echo "OK : un service TLS repond sur 8089"
+                            else
+                                echo "ECHEC : l'API n'est pas servie en HTTPS (trafic en clair)"
+                            fi
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'sqlmap-report.txt, sslyze-report.txt', allowEmptyArchive: true
+                        }
+                    }
                 }
             }
         }
 
-        stage('DAST - OWASP ZAP API Scan') {
-            steps {
-                sh '''
-                    docker volume create zap-wrk
-                    docker run --rm -u root -v zap-wrk:/zap/wrk alpine:3.20 sh -c "rm -f /zap/wrk/zap-report.*"
-
-                    docker run --rm -u root -v zap-wrk:/zap/wrk zaproxy/zap-stable:2.16.1 \
-                        zap-api-scan.py \
-                        -t http://192.168.50.4:8089/student/v3/api-docs \
-                        -f openapi \
-                        -r zap-report.html \
-                        -w zap-report.md \
-                        -I || true
-
-                    docker run --rm -v zap-wrk:/zap/wrk --volumes-from jenkins alpine:3.20 \
-                        sh -c "cp /zap/wrk/zap-report.* $WORKSPACE/"
-
-                    cat $WORKSPACE/zap-report.md
-                '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'zap-report.*', allowEmptyArchive: true
+        // ===================== PHASE 4 : RELEASE (image acceptee) =====================
+        stage('Phase 4 - Release') {
+            stages {
+                stage('Push vers Docker Hub') {
+                    steps {
+                        sh "echo \$DOCKERHUB_CREDENTIALS_PSW | docker login -u \$DOCKERHUB_CREDENTIALS_USR --password-stdin"
+                        retry(3) {
+                            timeout(time: 15, unit: 'MINUTES') {
+                                sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
+                            }
+                        }
+                        retry(3) {
+                            timeout(time: 10, unit: 'MINUTES') {
+                                sh "docker push ${IMAGE_NAME}:latest"
+                            }
+                        }
+                    }
                 }
-            }
-        }
 
-        stage('DAST - Sqlmap & Sslyze') {
-            steps {
-                sh '''
-                    docker run --rm --volumes-from jenkins python:3.12-slim sh -c "
-                        pip install -q sqlmap==1.9.4 sslyze==6.0.0 &&
-
-                        echo '===== SQLMAP =====' &&
-                        sqlmap -u 'http://192.168.50.4:8089/student/students/getStudent/10*' \
-                            --batch --level 2 --risk 1 --flush-session \
-                            --output-dir=$WORKSPACE/sqlmap-out 2>&1 | tee $WORKSPACE/sqlmap-report.txt ;
-
-                        echo '===== SSLYZE =====' &&
-                        python -m sslyze 192.168.50.4:8089 2>&1 | tee $WORKSPACE/sslyze-report.txt ;
-                        true
-                    "
-
-                    echo "===== Verifications d'acceptance ====="
-                    if grep -q "is vulnerable" $WORKSPACE/sqlmap-report.txt; then
-                        echo "ECHEC : injection SQL detectee"
-                    else
-                        echo "OK : aucune injection SQL detectee par sqlmap"
-                    fi
-                    if grep -qiE "TLS 1\\.(2|3).*accepted|SSL 3|TLS 1\\.(0|1)" $WORKSPACE/sslyze-report.txt; then
-                        echo "OK : un service TLS repond sur 8089"
-                    else
-                        echo "ECHEC : l'API n'est pas servie en HTTPS (trafic en clair)"
-                    fi
-                '''
-            }
-            post {
-                always {
-                    archiveArtifacts artifacts: 'sqlmap-report.txt, sslyze-report.txt', allowEmptyArchive: true
+                stage('Email Notification') {
+                    steps {
+                        emailext(
+                            to: 'salsabilhmid22@gmail.com',
+                            subject: "SUCCESS - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                            mimeType: 'text/html',
+                            body: """
+                                <h2 style="color:green;">Pipeline DevSecOps réussi</h2>
+                                <p><b>Projet :</b> ${env.JOB_NAME} - <b>Build :</b> #${env.BUILD_NUMBER}</p>
+                                <p><b>Phase 1 - Commit :</b> IaC Trivy, Maven, SAST SonarQube, SCA Trivy</p>
+                                <p><b>Phase 2 - Build :</b> Image Docker, scan Trivy de l'image</p>
+                                <p><b>Phase 3 - Acceptance :</b> Déploiement staging, Nmap, OWASP ZAP, Sqlmap, Sslyze</p>
+                                <p><b>Phase 4 - Release :</b> Push Docker Hub</p>
+                                <p><a href="${env.BUILD_URL}">Voir le build et les rapports</a></p>
+                            """,
+                            attachLog: true
+                        )
+                    }
                 }
-            }
-        }
-
-        stage('Email Notification') {
-            steps {
-                emailext(
-                    to: 'salsabilhmid22@gmail.com',
-                    subject: "SUCCESS - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                    mimeType: 'text/html',
-                    body: """
-                        <h2 style="color:green;">Pipeline réussi</h2>
-                        <p><b>Projet :</b> ${env.JOB_NAME}</p>
-                        <p><b>Build :</b> #${env.BUILD_NUMBER}</p>
-                        <p><b>Étapes exécutées :</b> Checkout, Maven, SonarQube, SCA Trivy, IaC Trivy,
-                           Image Docker, Scan image Trivy, Push Docker Hub, Docker Compose, Monitoring</p>
-                        <p><a href="${env.BUILD_URL}">Voir le build dans Jenkins</a></p>
-                    """,
-                    attachLog: true
-                )
             }
         }
     }
