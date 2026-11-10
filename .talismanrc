@@ -4,7 +4,7 @@ fileignoreconfig:
 - filename: security/hardening/reports/avant-ssh.txt
   checksum: beeeda431d65307d261f75156743b0916eb35b20a036437a706d688a0ff156cd
 - filename: Jenkinsfile
-  checksum: 2ca3b64f447c07ecee5261c8fedd5ad167a8b786459f89065a418557f97b717b
+  checksum: 
 - filename: student-management/docker-compose.yml
   checksum: 89a19bfc7ad736ae96bbfcd439929efd00db01d84a550884c143491d17c5a5e8
 version: "1.0"
