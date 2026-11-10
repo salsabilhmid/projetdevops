@@ -250,20 +250,89 @@ pipeline {
                         }
                     }
                 }
+            }
+        }
+
+        // ===================== PHASE 5 : PRODUCTION =====================
+        stage('Phase 5 - Production') {
+            stages {
+                stage('Déploiement Production') {
+                    steps {
+                        dir('student-management') {
+                            sh """
+                                export APP_VERSION=${IMAGE_TAG}
+                                docker compose pull app-student
+                                docker compose up -d app-student
+                            """
+                        }
+                        script {
+                            env.IMAGE_DIGEST = sh(returnStdout: true,
+                                script: "docker inspect --format '{{index .RepoDigests 0}}' ${IMAGE_NAME}:${IMAGE_TAG}").trim()
+                        }
+                        echo "Image deployee en production : ${env.IMAGE_DIGEST}"
+                    }
+                }
+
+                stage('Security Smoke Test - ZAP Baseline') {
+                    steps {
+                        sh '''
+                            echo "===== Smoke test : disponibilite de l'application ====="
+                            CODE=000
+                            for i in $(seq 1 30); do
+                                CODE=$(curl -s -o /dev/null -w "%{http_code}" $APP_URL/v3/api-docs)
+                                [ "$CODE" = "200" ] && break
+                                sleep 5
+                            done
+                            echo "Reponse de l'application : HTTP $CODE"
+                            if [ "$CODE" != "200" ]; then
+                                echo "ECHEC : l'application ne repond pas en production"
+                                exit 1
+                            fi
+
+                            echo "===== Smoke test : ZAP Baseline (scan passif) ====="
+                            docker volume create zap-wrk
+                            docker run --rm -u root -v zap-wrk:/zap/wrk alpine:3.20 sh -c "rm -f /zap/wrk/zap-baseline-report.*"
+
+                            docker run --rm -u root -v zap-wrk:/zap/wrk zaproxy/zap-stable:2.16.1 \
+                                zap-baseline.py \
+                                -t $APP_URL/v3/api-docs \
+                                -m 1 \
+                                -r zap-baseline-report.html \
+                                -w zap-baseline-report.md \
+                                -I || true
+
+                            docker run --rm -v zap-wrk:/zap/wrk --volumes-from jenkins alpine:3.20 \
+                                sh -c "cp /zap/wrk/zap-baseline-report.* $WORKSPACE/"
+
+                            cat $WORKSPACE/zap-baseline-report.md
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'zap-baseline-report.*', allowEmptyArchive: true
+                        }
+                    }
+                }
 
                 stage('Email Notification') {
                     steps {
                         emailext(
                             to: 'salsabilhmid22@gmail.com',
-                            subject: "SUCCESS - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
+                            subject: "SUCCESS - ${env.JOB_NAME} #${env.BUILD_NUMBER} deploye en production",
                             mimeType: 'text/html',
                             body: """
-                                <h2 style="color:green;">Pipeline DevSecOps réussi</h2>
+                                <h2 style="color:green;">Pipeline DevSecOps réussi - version en production</h2>
                                 <p><b>Projet :</b> ${env.JOB_NAME} - <b>Build :</b> #${env.BUILD_NUMBER}</p>
+                                <h3>Traçabilité du déploiement</h3>
+                                <p><b>Commit Git :</b> ${env.GIT_COMMIT}</p>
+                                <p><b>Branche :</b> ${env.GIT_BRANCH}</p>
+                                <p><b>Image :</b> ${env.IMAGE_DIGEST}</p>
+                                <h3>Contrôles passés</h3>
                                 <p><b>Phase 1 - Commit :</b> IaC Trivy, SAST SonarQube, Construction Maven</p>
                                 <p><b>Phase 2 - Build :</b> SCA Trivy, Image Docker, scan Trivy de l'image</p>
                                 <p><b>Phase 3 - Acceptance :</b> Déploiement staging, Nmap, OWASP ZAP, Sqlmap, Sslyze</p>
                                 <p><b>Phase 4 - Release :</b> Push Docker Hub</p>
+                                <p><b>Phase 5 - Production :</b> Déploiement depuis Docker Hub, smoke test ZAP Baseline</p>
                                 <p><a href="${env.BUILD_URL}">Voir le build et les rapports</a></p>
                             """,
                             attachLog: true

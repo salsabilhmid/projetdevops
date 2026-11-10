@@ -16,7 +16,7 @@ services:
       retries: 10
 
   app-student:
-    image: devopsetudiant/spring-backend:latest
+    image: devopsetudiant/spring-backend:${APP_VERSION:-latest}
     container_name: app-student
     restart: on-failure
     depends_on:
