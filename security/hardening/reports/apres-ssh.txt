@@ -1,0 +1,240 @@
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:54)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:63)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:73)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:82)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:91)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:100)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:109)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:118)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:127)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:136)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:145)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:154)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:164)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:174)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:183)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:192)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:201)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:210)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:219)
+[2026-11-10T18:19:54+00:00] WARN: CHANGE NOTICE: The resource 'ssh_config' will not be part of the InSpec 7 core. This resource will be moved to a separate resource pack. Additional details will be provided with the InSpec 7 release. (used at ssh-baseline-975dff3caa1e6d912ae52be1f82318c9e42bedfa/controls/ssh_spec.rb:229)
+
+Profile:   DevSec SSH Baseline (ssh-baseline)
+Version:   2.8.1
+Target:    local://
+Target ID: bc7fb6ff-7992-5318-a1a2-e1b2a201c603
+
+  ✔  ssh-01: client: Check ssh_config owner, group and permissions.
+     ✔  File /etc/ssh/ssh_config is expected to exist
+     ✔  File /etc/ssh/ssh_config is expected to be file
+     ✔  File /etc/ssh/ssh_config is expected to be owned by "root"
+     ✔  File /etc/ssh/ssh_config is expected to be grouped into "root"
+     ✔  File /etc/ssh/ssh_config is expected not to be executable
+     ✔  File /etc/ssh/ssh_config is expected to be readable by owner
+     ✔  File /etc/ssh/ssh_config is expected to be readable by group
+     ✔  File /etc/ssh/ssh_config is expected to be readable by other
+     ✔  File /etc/ssh/ssh_config is expected to be writable by owner
+     ✔  File /etc/ssh/ssh_config is expected not to be writable by group
+     ✔  File /etc/ssh/ssh_config is expected not to be writable by other
+  ✔  ssh-02: Client: Specify the AddressFamily to your need
+     ✔  SSH Configuration AddressFamily is expected to match /inet|inet6|any/
+  ✔  ssh-03: Client: Specify expected ssh port
+     ✔  SSH Configuration Port is expected to eq "22"
+  ↺  ssh-04: Client: Specify protocol version 2
+     ↺  Skipped control due to only_if condition.
+  ✔  ssh-05: Client: Disable batch mode
+     ✔  SSH Configuration BatchMode is expected to eq "no"
+  ✔  ssh-06: Client: Check Host IPs
+     ✔  SSH Configuration CheckHostIP is expected to eq "yes"
+  ✔  ssh-07: Client: Ask when checking host keys
+     ✔  SSH Configuration StrictHostKeyChecking is expected to match /ask|yes/
+  ✔  ssh-08: Client: Check for secure ssh ciphers
+     ✔  SSH Configuration Ciphers is expected to eq "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+  ✔  ssh-09: Client: Check for secure ssh Key-Exchange Algorithm
+     ✔  SSH Configuration KexAlgorithms is expected to eq "sntrup761x25519-sha512@openssh.com,curve25519-sha256@libssh.org,diffie-hellman-group-exchange-sha256"
+  ✔  ssh-10: Client: Check for secure ssh Message Authentication Codes
+     ✔  SSH Configuration MACs is expected to eq "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+  ✔  ssh-11: Client: Disable agent forwarding
+     ✔  SSH Configuration ForwardAgent is expected to eq "no"
+  ✔  ssh-12: Client: Disable X11Forwarding
+     ✔  SSH Configuration ForwardX11 is expected to eq "no"
+  ✔  ssh-13: Client: Disable HostbasedAuthentication
+     ✔  SSH Configuration HostbasedAuthentication is expected to eq "no"
+  ↺  ssh-14: Client: Disable rhosts-based authentication
+     ↺  Skipped control due to only_if condition.
+  ↺  ssh-15: Client: Enable RSA authentication
+     ↺  Skipped control due to only_if condition.
+  ✔  ssh-16: Client: Disable password-based authentication
+     ✔  SSH Configuration PasswordAuthentication is expected to eq "no"
+  ✔  ssh-17: Client: Disable GSSAPIAuthentication
+     ✔  SSH Configuration GSSAPIAuthentication is expected to eq "no"
+  ✔  ssh-18: Client: Disable GSSAPIDelegateCredentials
+     ✔  SSH Configuration GSSAPIDelegateCredentials is expected to eq "no"
+  ✔  ssh-19: Client: Disable tunnels
+     ✔  SSH Configuration Tunnel is expected to eq "no"
+  ✔  ssh-20: Client: Do not permit local commands
+     ✔  SSH Configuration PermitLocalCommand is expected to eq "no"
+  ↺  ssh-21: Client: Do not allow Roaming
+     ↺  Skipped control due to only_if condition.
+  ✔  ssh-22: Client: CRYPTO_POLICY
+     ✔  Bash command ssh -G localhost stdout is expected to match "ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+     ✔  Bash command ssh -G localhost stdout is expected to match "kexalgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256@libssh.org,diffie-hellman-group-exchange-sha256"
+     ✔  Bash command ssh -G localhost stdout is expected to match "macs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+  ✔  sshd-01: Server: Check for secure ssh ciphers
+     ✔  SSHD Configuration Ciphers is expected to eq "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+  ✔  sshd-02: Server: Check for secure ssh Key-Exchange Algorithm
+     ✔  SSHD Configuration KexAlgorithms is expected to eq "sntrup761x25519-sha512@openssh.com,curve25519-sha256@libssh.org,diffie-hellman-group-exchange-sha256"
+  ✔  sshd-03: Server: Check for secure ssh Message Authentication Codes
+     ✔  SSHD Configuration MACs is expected to eq "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+  ✔  sshd-04: Server: Check SSH folder owner, group and permissions.
+     ✔  File /etc/ssh is expected to exist
+     ✔  File /etc/ssh is expected to be directory
+     ✔  File /etc/ssh is expected to be owned by "root"
+     ✔  File /etc/ssh is expected to be grouped into "root"
+     ✔  File /etc/ssh is expected to be executable
+     ✔  File /etc/ssh is expected to be readable by owner
+     ✔  File /etc/ssh is expected to be readable by group
+     ✔  File /etc/ssh is expected to be readable by other
+     ✔  File /etc/ssh is expected to be writable by owner
+     ✔  File /etc/ssh is expected not to be writable by group
+     ✔  File /etc/ssh is expected not to be writable by other
+  ✔  sshd-05: Server: Check sshd_config owner, group and permissions.
+     ✔  File /etc/ssh/sshd_config is expected to exist
+     ✔  File /etc/ssh/sshd_config is expected to be file
+     ✔  File /etc/ssh/sshd_config is expected to be owned by "root"
+     ✔  File /etc/ssh/sshd_config is expected to be grouped into "root"
+     ✔  File /etc/ssh/sshd_config is expected not to be executable
+     ✔  File /etc/ssh/sshd_config is expected to be readable by owner
+     ✔  File /etc/ssh/sshd_config is expected not to be readable by group
+     ✔  File /etc/ssh/sshd_config is expected not to be readable by other
+     ✔  File /etc/ssh/sshd_config is expected to be writable by owner
+     ✔  File /etc/ssh/sshd_config is expected not to be writable by group
+     ✔  File /etc/ssh/sshd_config is expected not to be writable by other
+  ×  sshd-06: Server: Do not permit root-based login or do not allow password and keyboard-interactive authentication
+     ×  SSHD Configuration PermitRootLogin is expected to match /no|without-password|prohibit-password/
+     expected ["no", "no"] to match /no|without-password|prohibit-password/
+     Diff:
+     @@ -1 +1 @@
+     -/no|without-password|prohibit-password/
+     +["no", "no"]
+
+  ✔  sshd-07: Server: Specify the listen ssh Port
+     ✔  SSHD Configuration Port is expected to eq "22"
+  ✔  sshd-08: Server: Specify the AddressFamily to your need
+     ✔  SSHD Configuration AddressFamily is expected to match /inet|inet6|any/
+  ✔  sshd-09: Server: Specify ListenAddress
+     ✔  SSHD Configuration ListenAddress is expected not to eq nil
+     ✔  SSHD Configuration ListenAddress is expected not to match /^\s*$/
+     ✔  SSHD Configuration ListenAddress is expected not to eq []
+  ↺  sshd-10: Server: Specify protocol version 2
+     ↺  Skipped control due to only_if condition.
+  ✔  sshd-11: Server: Enable StrictModes
+     ✔  SSHD Configuration StrictModes is expected to eq "yes"
+  ✔  sshd-12: Server: Specify SyslogFacility to AUTH
+     ✔  SSHD Configuration SyslogFacility is expected to eq "AUTH"
+  ✔  sshd-13: Server: Specify LogLevel to VERBOSE
+     ✔  SSHD Configuration LogLevel is expected to eq "VERBOSE"
+  ✔  sshd-14: Server: Specify SSH HostKeys
+     ✔  SSHD Configuration HostKey is expected to cmp == ["/etc/ssh/ssh_host_rsa_key", "/etc/ssh/ssh_host_ecdsa_key", "/etc/ssh/ssh_host_ed25519_key"]
+  ✔  sshd-15: Server: Specify UseLogin to NO
+     ✔  SSHD Configuration UseLogin is expected to eq nil
+  ✔  sshd-16: Server: Use privilege separation
+     ✔  SSHD Configuration UsePrivilegeSeparation is expected to eq nil
+  ✔  sshd-17: Server: Disable PermitUserEnvironment
+     ✔  SSHD Configuration PermitUserEnvironment is expected to eq "no"
+  ✔  sshd-18: Server: Specify LoginGraceTime
+     ✔  SSHD Configuration LoginGraceTime is expected to eq "30s"
+  ✔  sshd-19: Server: Specify Limit for maximum authentication retries
+     ✔  SSHD Configuration MaxAuthTries is expected to cmp == 2
+  ✔  sshd-20: Server: Specify maximum sessions
+     ✔  SSHD Configuration MaxSessions is expected to eq "10"
+  ✔  sshd-21: Server: Specify maximum startups
+     ✔  SSHD Configuration MaxStartups is expected to eq "10:30:60"
+  ✔  sshd-22: Server: Enable PubkeyAuthentication
+     ✔  SSHD Configuration PubkeyAuthentication is expected to eq "yes"
+  ✔  sshd-23: Server: Enable IgnoreRhosts
+     ✔  SSHD Configuration IgnoreRhosts is expected to eq "yes"
+  ✔  sshd-24: Server: Enable IgnoreUserKnownHosts
+     ✔  SSHD Configuration IgnoreUserKnownHosts is expected to eq "yes"
+  ✔  sshd-25: Server: Disable HostbasedAuthentication
+     ✔  SSHD Configuration HostbasedAuthentication is expected to eq "no"
+  ×  sshd-27: Server: Disable password-based authentication
+     ×  SSHD Configuration PasswordAuthentication is expected to eq "no"
+     
+     expected: "no"
+          got: ["no", "no"]
+     
+     (compared using ==)
+
+  ✔  sshd-28: Server: Disable PermitEmptyPasswords
+     ✔  SSHD Configuration PermitEmptyPasswords is expected to eq "no"
+  ✔  sshd-29: Server: Disable ChallengeResponseAuthentication
+     ✔  SSHD Configuration ChallengeResponseAuthentication is expected to eq "no"
+  ✔  sshd-30: Server: Disable Kerberos
+     ✔  SSHD Configuration KerberosAuthentication is expected to eq "no"
+  ✔  sshd-31: Server: Disable Kerberos or Local Password
+     ✔  SSHD Configuration KerberosOrLocalPasswd is expected to eq "no"
+  ✔  sshd-32: Server: Enable KerberosTicketCleanup
+     ✔  SSHD Configuration KerberosTicketCleanup is expected to eq "yes"
+  ✔  sshd-33: Server: Disable GSSAPIAuthentication
+     ✔  SSHD Configuration GSSAPIAuthentication is expected to eq "no"
+  ✔  sshd-34: Server: Enable GSSAPICleanupCredentials
+     ✔  SSHD Configuration GSSAPICleanupCredentials is expected to eq "yes"
+  ✔  sshd-35: Server: Disable TCPKeepAlive
+     ✔  SSHD Configuration TCPKeepAlive is expected to eq "no"
+  ✔  sshd-36: Server: Set a client alive interval
+     ✔  SSHD Configuration ClientAliveInterval is expected to eq "300"
+  ✔  sshd-37: Server: Configure a few client alive counters
+     ✔  SSHD Configuration ClientAliveCountMax is expected to eq "3"
+  ✔  sshd-38: Server: Disable tunnels
+     ✔  SSHD Configuration PermitTunnel is expected to eq "no"
+  ×  sshd-39: Server: Disable TCP forwarding
+     ×  SSHD Configuration AllowTcpForwarding is expected to eq "no"
+     
+     expected: "no"
+          got: ["no", "no"]
+     
+     (compared using ==)
+
+  ×  sshd-40: Server: Disable Agent forwarding
+     ×  SSHD Configuration AllowAgentForwarding is expected to eq "no"
+     
+     expected: "no"
+          got: ["no", "no"]
+     
+     (compared using ==)
+
+  ✔  sshd-41: Server: Disable gateway ports
+     ✔  SSHD Configuration GatewayPorts is expected to eq "no"
+  ×  sshd-42: Server: Disable X11Forwarding
+     ×  SSHD Configuration X11Forwarding is expected to eq "no"
+     
+     expected: "no"
+          got: ["no", "no"]
+     
+     (compared using ==)
+
+  ✔  sshd-43: Server: Enable X11UseLocalhost
+     ✔  SSHD Configuration X11UseLocalhost is expected to eq "yes"
+  ✔  sshd-44: Server: Disable PrintMotd
+     ✔  SSHD Configuration PrintMotd is expected to eq "no"
+  ✔  sshd-45: Server: PrintLastLog
+     ✔  SSHD Configuration PrintLastLog is expected to eq "no"
+  ✔  sshd-46: Server: Banner
+     ✔  SSHD Configuration Banner is expected to eq "none"
+  ✔  sshd-47: Server: DebianBanner
+     ✔  SSHD Configuration DebianBanner is expected to eq "no"
+  ✔  sshd-48: Server: DH primes
+     ✔  Bash command test $(awk '$5 < 2047 && $5 ~ /^[0-9]+$/ { print $5 }' /etc/ssh/moduli | uniq | wc -c) -eq 0 exit_status is expected to eq 0
+     ✔  Bash command test $(awk '$5 < 2047 && $5 ~ /^[0-9]+$/ { print $5 }' /etc/ssh/moduli | uniq | wc -c) -eq 0 stdout is expected to eq ""
+     ✔  Bash command test $(awk '$5 < 2047 && $5 ~ /^[0-9]+$/ { print $5 }' /etc/ssh/moduli | uniq | wc -c) -eq 0 stderr is expected to eq ""
+  ↺  sshd-49: Server: CRYPTO_POLICY
+     ↺  Skipped control due to only_if condition: sshd with options is running
+  ✔  sshd-50: Server: RSA HostKey size
+     ✔  Bash command test $(ssh-keygen -l -f /etc/ssh/ssh_host_rsa_key | awk '$1 < 4096 { print $1 }' | wc -l) -eq 0 exit_status is expected to eq 0
+     ✔  Bash command test $(ssh-keygen -l -f /etc/ssh/ssh_host_rsa_key | awk '$1 < 4096 { print $1 }' | wc -l) -eq 0 stdout is expected to eq ""
+     ✔  Bash command test $(ssh-keygen -l -f /etc/ssh/ssh_host_rsa_key | awk '$1 < 4096 { print $1 }' | wc -l) -eq 0 stderr is expected to eq ""
+
+
+Profile Summary: 60 successful controls, 5 control failures, 6 controls skipped
+Test Summary: 98 successful, 5 failures, 6 skipped

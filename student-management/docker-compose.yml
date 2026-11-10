@@ -4,14 +4,17 @@ services:
     container_name: mysqldb
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root
+      # Secrets injectes par Jenkins depuis HashiCorp Vault (aucune valeur dans Git)
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?secret absent - deploiement via Jenkins et Vault}
       MYSQL_DATABASE: studentdb
+      MYSQL_USER: ${DB_APP_USER:?secret absent - deploiement via Jenkins et Vault}
+      MYSQL_PASSWORD: ${DB_APP_PASSWORD:?secret absent - deploiement via Jenkins et Vault}
     ports:
-      - "3306:3306"
+      - "127.0.0.1:3306:3306"
     volumes:
-      - db:/var/lib/mysql
+      - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       retries: 10
 
@@ -25,9 +28,9 @@ services:
     ports:
       - "8089:8089"
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/studentdb?createDatabaseIfNotExist=true
-      SPRING_DATASOURCE_USERNAME: root
-      SPRING_DATASOURCE_PASSWORD: root
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysqldb:3306/studentdb
+      SPRING_DATASOURCE_USERNAME: ${DB_APP_USER:?secret absent - deploiement via Jenkins et Vault}
+      SPRING_DATASOURCE_PASSWORD: ${DB_APP_PASSWORD:?secret absent - deploiement via Jenkins et Vault}
 
 volumes:
-  db:
+  mysql-data:

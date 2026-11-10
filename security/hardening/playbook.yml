@@ -1,0 +1,23 @@
+---
+# Durcissement de la VM avec dev-sec.io (collection devsec.hardening)
+# Execution : ~/ansible-venv/bin/ansible-playbook -i localhost, -c local security/hardening/playbook.yml
+- name: Server Hardening - dev-sec.io (OS + SSH)
+  hosts: localhost
+  connection: local
+  become: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+
+    # Docker a besoin du routage IP pour le reseau de ses conteneurs.
+    # dev-sec le desactive par defaut (net.ipv4.ip_forward = 0) : exception documentee.
+    sysctl_overwrite:
+      net.ipv4.ip_forward: 1
+
+    # squashfs est utilise par les paquets snap d'Ubuntu, vfat par les partitions EFI.
+    os_filesystem_whitelist:
+      - squashfs
+      - vfat
+
+  roles:
+    - devsec.hardening.os_hardening
+    - devsec.hardening.ssh_hardening

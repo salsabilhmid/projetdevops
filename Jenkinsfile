@@ -1,3 +1,11 @@
+// Secrets MySQL lus dans HashiCorp Vault au moment du deploiement
+def vaultConfig = [vaultUrl: 'http://192.168.50.4:8200', vaultCredentialId: 'vault-approle', engineVersion: 2]
+def mysqlSecrets = [[path: 'secret/projetdevops/mysql', engineVersion: 2, secretValues: [
+    [envVar: 'MYSQL_ROOT_PASSWORD', vaultKey: 'root_password'],
+    [envVar: 'DB_APP_USER',         vaultKey: 'app_user'],
+    [envVar: 'DB_APP_PASSWORD',     vaultKey: 'app_password']
+]]]
+
 pipeline {
     agent any
 
@@ -122,7 +130,9 @@ pipeline {
                 stage('Déploiement Docker Compose (staging)') {
                     steps {
                         dir('student-management') {
-                            sh 'docker compose up -d'
+                            withVault(configuration: vaultConfig, vaultSecrets: mysqlSecrets) {
+                                sh 'docker compose up -d'
+                            }
                         }
                     }
                 }
@@ -259,11 +269,13 @@ pipeline {
                 stage('Déploiement Production') {
                     steps {
                         dir('student-management') {
-                            sh """
-                                export APP_VERSION=${IMAGE_TAG}
-                                docker compose pull app-student
-                                docker compose up -d app-student
-                            """
+                            withVault(configuration: vaultConfig, vaultSecrets: mysqlSecrets) {
+                                sh """
+                                    export APP_VERSION=${IMAGE_TAG}
+                                    docker compose pull app-student
+                                    docker compose up -d app-student
+                                """
+                            }
                         }
                         script {
                             env.IMAGE_DIGEST = sh(returnStdout: true,
@@ -332,7 +344,7 @@ pipeline {
                                 <p><b>Phase 2 - Build :</b> SCA Trivy, Image Docker, scan Trivy de l'image</p>
                                 <p><b>Phase 3 - Acceptance :</b> Déploiement staging, Nmap, OWASP ZAP, Sqlmap, Sslyze</p>
                                 <p><b>Phase 4 - Release :</b> Push Docker Hub</p>
-                                <p><b>Phase 5 - Production :</b> Déploiement depuis Docker Hub, smoke test ZAP Baseline</p>
+                                <p><b>Phase 5 - Production :</b> Secrets HashiCorp Vault, déploiement depuis Docker Hub, smoke test ZAP Baseline</p>
                                 <p><a href="${env.BUILD_URL}">Voir le build et les rapports</a></p>
                             """,
                             attachLog: true
