@@ -291,7 +291,7 @@ pipeline {
                             echo "===== Smoke test : disponibilite de l'application ====="
                             CODE=000
                             for i in $(seq 1 30); do
-                                CODE=$(curl -s -o /dev/null -w "%{http_code}" $APP_URL/v3/api-docs)
+                                CODE=$(curl -s -o /dev/null -w "%{http_code}" $APP_URL/v3/api-docs || true)
                                 [ "$CODE" = "200" ] && break
                                 sleep 5
                             done
