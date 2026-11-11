@@ -9,6 +9,10 @@ def mysqlSecrets = [[path: 'secret/projetdevops/mysql', engineVersion: 2, secret
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout()
+    }
+
     environment {
         JAVA_HOME = "/usr/lib/jvm/java-21-openjdk-amd64"
         PATH = "${JAVA_HOME}/bin:${env.PATH}"
@@ -26,7 +30,11 @@ pipeline {
             stages {
                 stage('Checkout du Code') {
                     steps {
-                        checkout scm
+                        script {
+                            def scmVars = checkout scm
+                            env.GIT_COMMIT = scmVars.GIT_COMMIT
+                            env.GIT_BRANCH = scmVars.GIT_BRANCH
+                        }
                     }
                 }
 
@@ -134,23 +142,19 @@ pipeline {
                                 sh 'docker compose up -d'
                             }
                         }
-                    }
-                }
-
-                stage('Health Check & Monitoring') {
-                    steps {
                         sh '''
                             echo "Attente du demarrage de l'application..."
+                            CODE=000
                             for i in $(seq 1 30); do
-                                curl -s -o /dev/null $APP_URL/ && break
+                                CODE=$(curl -s -o /dev/null -w "%{http_code}" $APP_URL/v3/api-docs || true)
+                                [ "$CODE" = "200" ] && break
                                 sleep 5
                             done
-                            curl -s -o /dev/null -w "Application : HTTP %{http_code}\\n" $APP_URL/v3/api-docs
-
-                            docker start prometheus grafana
-                            sleep 10
-                            curl -sf http://192.168.50.4:9090/-/healthy
-                            curl -sf http://192.168.50.4:3000/api/health
+                            echo "Application en staging : HTTP $CODE"
+                            if [ "$CODE" != "200" ]; then
+                                echo "ECHEC : l'application ne demarre pas en staging"
+                                exit 1
+                            fi
                         '''
                     }
                 }
@@ -242,8 +246,8 @@ pipeline {
             }
         }
 
-        // ===================== PHASE 4 : RELEASE (image acceptee) =====================
-        stage('Phase 4 - Release') {
+        // ===================== PHASE 4 : PRODUCTION (image acceptee) =====================
+        stage('Phase 4 - Production') {
             stages {
                 stage('Push vers Docker Hub') {
                     steps {
@@ -260,12 +264,7 @@ pipeline {
                         }
                     }
                 }
-            }
-        }
 
-        // ===================== PHASE 5 : PRODUCTION =====================
-        stage('Phase 5 - Production') {
-            stages {
                 stage('Déploiement Production') {
                     steps {
                         dir('student-management') {
@@ -326,6 +325,48 @@ pipeline {
                     }
                 }
 
+            }
+        }
+
+        // ===================== PHASE 5 : OPERATIONS (surveillance continue) =====================
+        stage('Phase 5 - Operations') {
+            stages {
+                stage('Monitoring Check') {
+                    steps {
+                        sh '''
+                            echo "===== Prometheus et Grafana ====="
+                            docker start prometheus grafana > /dev/null
+                            for i in $(seq 1 12); do
+                                curl -sf http://192.168.50.4:9090/-/ready > /dev/null && break
+                                sleep 5
+                            done
+                            curl -sf http://192.168.50.4:9090/-/ready
+                            curl -sf http://192.168.50.4:3000/api/health
+
+                            echo "===== Collecte des metriques de l'application en production ====="
+                            UP=0
+                            for i in $(seq 1 12); do
+                                R=$(curl -s -G http://192.168.50.4:9090/api/v1/query --data-urlencode 'query=up{job="student-management"}' || true)
+                                if echo "$R" | grep -q '"1"]'; then
+                                    UP=1
+                                    break
+                                fi
+                                sleep 5
+                            done
+                            if [ "$UP" != "1" ]; then
+                                echo "ECHEC : Prometheus ne collecte pas l'application en production"
+                                exit 1
+                            fi
+                            echo "OK : Prometheus collecte student-management (up = 1)"
+                        '''
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'security/operations/*', allowEmptyArchive: true
+                        }
+                    }
+                }
+
                 stage('Email Notification') {
                     steps {
                         emailext(
@@ -343,8 +384,8 @@ pipeline {
                                 <p><b>Phase 1 - Commit :</b> IaC Trivy, SAST SonarQube, Construction Maven</p>
                                 <p><b>Phase 2 - Build :</b> SCA Trivy, Image Docker, scan Trivy de l'image</p>
                                 <p><b>Phase 3 - Acceptance :</b> Déploiement staging, Nmap, OWASP ZAP, Sqlmap, Sslyze</p>
-                                <p><b>Phase 4 - Release :</b> Push Docker Hub</p>
-                                <p><b>Phase 5 - Production :</b> Secrets HashiCorp Vault, déploiement depuis Docker Hub, smoke test ZAP Baseline</p>
+                                <p><b>Phase 4 - Production :</b> Push Docker Hub, secrets HashiCorp Vault, déploiement depuis Docker Hub, smoke test ZAP Baseline</p>
+                                <p><b>Phase 5 - Operations :</b> Prometheus collecte l'application, tableau de bord et alerte Grafana</p>
                                 <p><a href="${env.BUILD_URL}">Voir le build et les rapports</a></p>
                             """,
                             attachLog: true
